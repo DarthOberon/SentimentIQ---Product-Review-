@@ -1,0 +1,272 @@
+
+========================================================================
+  0. OVERVIEW
+========================================================================
+Variants : summary, combined
+Models   : mnb = MultinomialNB (default)  |  lr = LogisticRegression (default)  |  lr_bal = LogisticRegression (class_weight=balanced)
+
+Training protocol:
+  - Fit on X_train / y_train only.
+  - Evaluate on X_test / y_test (held-out, never seen during fit).
+  - No hyperparameter tuning is performed.
+  - 'balanced' variant re-weights the loss to compensate for the
+    dominant positive class (~79%) suppressing neutral (~5%).
+
+========================================================================
+  VARIANT: SUMMARY
+========================================================================
+--- S1. Load saved artefacts ---
+  X_train : (118993, 20000)   y_train : (118993,)
+  X_test  : (29751, 20000)    y_test  : (29751,)
+  Classes : ['negative', 'neutral', 'positive']  (encoder: {'negative': np.int64(0), 'neutral': np.int64(1), 'positive': np.int64(2)})
+  Vocabulary size: 20,000
+
+--- S2. Data-alignment validation ---
+  [PASS] [summary] X_train rows == y_train length  — 118993 vs 118993
+  [PASS] [summary] X_test rows == y_test length  — 29751 vs 29751
+  [PASS] [summary] X_train and X_test same feature count  — 20000 vs 20000
+  [PASS] [summary] Label values within encoder range
+  Train class distribution:
+    negative   (0) : 17,886  (15.0%)
+    neutral    (1) : 6,323  (5.3%)
+    positive   (2) : 94,784  (79.7%)
+  Test class distribution:
+    negative   (0) : 4,473  (15.0%)
+    neutral    (1) : 1,581  (5.3%)
+    positive   (2) : 23,697  (79.7%)
+
+------------------------------------------------------------------------
+  Model: MultinomialNB (default)
+------------------------------------------------------------------------
+  Fitting on training data ...
+  Done.
+  Accuracy        : 0.9082  (90.82%)
+  Macro F1        : 0.6581
+  Weighted F1     : 0.8916
+
+  Per-class report:
+                  precision    recall  f1-score   support
+    
+        negative       0.82      0.82      0.82      4473
+         neutral       0.69      0.12      0.20      1581
+        positive       0.93      0.98      0.95     23697
+    
+        accuracy                           0.91     29751
+       macro avg       0.81      0.64      0.66     29751
+    weighted avg       0.90      0.91      0.89     29751
+
+  Confusion matrix (rows=actual, cols=predicted):
+                  negative     neutral    positive
+    ----------------------------------------------
+      negative       3,668          15         790
+       neutral         326         187       1,068
+      positive         465          68      23,164
+  Saved -> mnb.pkl
+  [PASS] [summary/mnb] Reloaded model predictions identical
+
+------------------------------------------------------------------------
+  Model: LogisticRegression (default)
+------------------------------------------------------------------------
+  Fitting on training data ...
+  Done.
+  Accuracy        : 0.9259  (92.59%)
+  Macro F1        : 0.7206
+  Weighted F1     : 0.9145
+
+  Per-class report:
+                  precision    recall  f1-score   support
+    
+        negative       0.86      0.86      0.86      4473
+         neutral       0.69      0.22      0.33      1581
+        positive       0.94      0.98      0.96     23697
+    
+        accuracy                           0.93     29751
+       macro avg       0.83      0.69      0.72     29751
+    weighted avg       0.92      0.93      0.91     29751
+
+  Confusion matrix (rows=actual, cols=predicted):
+                  negative     neutral    positive
+    ----------------------------------------------
+      negative       3,866          60         547
+       neutral         341         350         890
+      positive         269          99      23,329
+  Saved -> lr.pkl
+  [PASS] [summary/lr] Reloaded model predictions identical
+
+------------------------------------------------------------------------
+  Model: LogisticRegression (class_weight=balanced)
+------------------------------------------------------------------------
+  Fitting on training data ...
+  Done.
+  Accuracy        : 0.8768  (87.68%)
+  Macro F1        : 0.7239
+  Weighted F1     : 0.8929
+
+  Per-class report:
+                  precision    recall  f1-score   support
+    
+        negative       0.81      0.88      0.84      4473
+         neutral       0.29      0.60      0.39      1581
+        positive       0.98      0.90      0.94     23697
+    
+        accuracy                           0.88     29751
+       macro avg       0.69      0.79      0.72     29751
+    weighted avg       0.92      0.88      0.89     29751
+
+  Confusion matrix (rows=actual, cols=predicted):
+                  negative     neutral    positive
+    ----------------------------------------------
+      negative       3,924         408         141
+       neutral         335         954         292
+      positive         566       1,922      21,209
+  Saved -> lr_bal.pkl
+  [PASS] [summary/lr_bal] Reloaded model predictions identical
+
+========================================================================
+  VARIANT: COMBINED
+========================================================================
+--- S1. Load saved artefacts ---
+  X_train : (119000, 20000)   y_train : (119000,)
+  X_test  : (29752, 20000)    y_test  : (29752,)
+  Classes : ['negative', 'neutral', 'positive']  (encoder: {'negative': np.int64(0), 'neutral': np.int64(1), 'positive': np.int64(2)})
+  Vocabulary size: 20,000
+
+--- S2. Data-alignment validation ---
+  [PASS] [combined] X_train rows == y_train length  — 119000 vs 119000
+  [PASS] [combined] X_test rows == y_test length  — 29752 vs 29752
+  [PASS] [combined] X_train and X_test same feature count  — 20000 vs 20000
+  [PASS] [combined] Label values within encoder range
+  Train class distribution:
+    negative   (0) : 17,887  (15.0%)
+    neutral    (1) : 6,325  (5.3%)
+    positive   (2) : 94,788  (79.7%)
+  Test class distribution:
+    negative   (0) : 4,472  (15.0%)
+    neutral    (1) : 1,582  (5.3%)
+    positive   (2) : 23,698  (79.7%)
+
+------------------------------------------------------------------------
+  Model: MultinomialNB (default)
+------------------------------------------------------------------------
+  Fitting on training data ...
+  Done.
+  Accuracy        : 0.9182  (91.82%)
+  Macro F1        : 0.6891
+  Weighted F1     : 0.9053
+
+  Per-class report:
+                  precision    recall  f1-score   support
+    
+        negative       0.80      0.89      0.84      4472
+         neutral       0.67      0.17      0.27      1582
+        positive       0.95      0.97      0.96     23698
+    
+        accuracy                           0.92     29752
+       macro avg       0.81      0.68      0.69     29752
+    weighted avg       0.91      0.92      0.91     29752
+
+  Confusion matrix (rows=actual, cols=predicted):
+                  negative     neutral    positive
+    ----------------------------------------------
+      negative       3,965          36         471
+       neutral         479         263         840
+      positive         515          94      23,089
+  Saved -> mnb.pkl
+  [PASS] [combined/mnb] Reloaded model predictions identical
+
+------------------------------------------------------------------------
+  Model: LogisticRegression (default)
+------------------------------------------------------------------------
+  Fitting on training data ...
+  Done.
+  Accuracy        : 0.9340  (93.40%)
+  Macro F1        : 0.7704
+  Weighted F1     : 0.9274
+
+  Per-class report:
+                  precision    recall  f1-score   support
+    
+        negative       0.87      0.88      0.87      4472
+         neutral       0.71      0.35      0.47      1582
+        positive       0.95      0.98      0.97     23698
+    
+        accuracy                           0.93     29752
+       macro avg       0.84      0.74      0.77     29752
+    weighted avg       0.93      0.93      0.93     29752
+
+  Confusion matrix (rows=actual, cols=predicted):
+                  negative     neutral    positive
+    ----------------------------------------------
+      negative       3,931          77         464
+       neutral         360         556         666
+      positive         250         148      23,300
+  Saved -> lr.pkl
+  [PASS] [combined/lr] Reloaded model predictions identical
+
+------------------------------------------------------------------------
+  Model: LogisticRegression (class_weight=balanced)
+------------------------------------------------------------------------
+  Fitting on training data ...
+  Done.
+  Accuracy        : 0.8958  (89.58%)
+  Macro F1        : 0.7524
+  Weighted F1     : 0.9082
+
+  Per-class report:
+                  precision    recall  f1-score   support
+    
+        negative       0.84      0.88      0.86      4472
+         neutral       0.34      0.65      0.45      1582
+        positive       0.98      0.91      0.95     23698
+    
+        accuracy                           0.90     29752
+       macro avg       0.72      0.82      0.75     29752
+    weighted avg       0.93      0.90      0.91     29752
+
+  Confusion matrix (rows=actual, cols=predicted):
+                  negative     neutral    positive
+    ----------------------------------------------
+      negative       3,955         404         113
+       neutral         297       1,027         258
+      positive         446       1,582      21,670
+  Saved -> lr_bal.pkl
+  [PASS] [combined/lr_bal] Reloaded model predictions identical
+
+========================================================================
+  COMPARISON TABLE
+========================================================================
+Variant     Model        Accuracy   Macro F1   Weighted F1
+------------------------------------------------------------------------
+summary     mnb            0.9082     0.6581        0.8916
+summary     lr             0.9259     0.7206        0.9145
+summary     lr_bal         0.8768     0.7239        0.8929
+combined    mnb            0.9182     0.6891        0.9053
+combined    lr             0.9340     0.7704        0.9274
+combined    lr_bal         0.8958     0.7524        0.9082
+
+How to read this table:
+  Accuracy     – overall fraction correct (misleading when classes are imbalanced).
+  Macro F1     – unweighted average F1 across all 3 classes; penalises
+                 poor performance on the minority neutral class (~5%).
+  Weighted F1  – F1 weighted by class support; dominated by the positive
+                 class (~79%) and tends to track accuracy closely.
+
+Stratification note:
+  'neutral' is 5% of the data.  A model predicting everything as 'positive'
+  would achieve ~80% accuracy but Macro F1 near 0.3.  Use Macro F1 as the
+  primary metric for comparing models in an imbalanced setting.
+
+  Best Macro F1 for 'summary': LogisticRegression (class_weight=balanced)  (0.7239)
+  Best Macro F1 for 'combined': LogisticRegression (default)  (0.7704)
+
+========================================================================
+  VALIDATION SUMMARY
+========================================================================
+Total checks : 14
+Passed       : 14
+Failed       : 0
+ALL CHECKS PASSED.
+
+========================================================================
+  SAVE REPORT
+========================================================================

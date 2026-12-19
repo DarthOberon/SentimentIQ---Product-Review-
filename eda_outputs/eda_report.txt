@@ -1,0 +1,386 @@
+
+========================================================================
+  0. LOAD CLEANED DATASET
+========================================================================
+Source  : C:\Aryan\Winter_Internship_Notes\SentimentIQ\dataset\cleaned\cleaned_reviews.csv
+Shape   : 154,475 rows x 12 columns
+Columns : ['product_name', 'product_price', 'Rate', 'Review', 'Summary', 'Sentiment', 'rate_flag', 'sentiment_flag', 'dup_same_product_flag', 'dup_cross_product_flag', 'placeholder_flag', 'rating_label_discord_flag']
+
+Sentiment distribution:
+Sentiment
+positive    122813
+negative     23353
+neutral       8309
+
+========================================================================
+  1 & 2. TEXT-LENGTH DISTRIBUTIONS AND SUMMARY STATISTICS
+========================================================================
+NOTE: lengths are computed on already-cleaned text (lower-case, normalised whitespace).
+
+Word counts:
+  Review word count:
+  mean=1.9  median=2  min=1  max=22  p90=3  p95=4  p99=4
+  Summary word count:
+  mean=9.2  median=4  min=0  max=108  p90=23  p95=38  p99=82
+
+Character counts:
+  Review char count:
+  mean=12.7  median=12  min=1  max=140  p90=20  p95=21  p99=25
+  Summary char count:
+  mean=50.2  median=21  min=0  max=497  p90=126  p95=206  p99=461
+
+Preprocessing implications:
+  * Review p90 word count = 3:  90% of reviews have at most
+    this many words.  For TF-IDF or bag-of-words models, this means the
+    vocabulary will be dominated by very short texts.
+  * Summary p90 word count = 23: Summary is the longer field
+    and likely contains more usable signal for vectorisation.
+  * Reviews with 0 words (0 rows) may be
+    placeholder text that survived cleaning — check placeholder_flag.
+
+Generating plots for Section 1 & 2 ...
+  [saved] 01_review_length_distribution.png
+  [saved] 02_summary_length_distribution.png
+
+========================================================================
+  3. TEXT-LENGTH COMPARISON ACROSS SENTIMENT CLASSES
+========================================================================
+Review word count statistics per sentiment class:
+               mean  median  min  max  p90
+Sentiment                                 
+negative   2.273969     2.0    1   15  4.0
+neutral    1.926586     2.0    1   10  3.0
+positive   1.835946     2.0    1   22  3.0
+
+Summary word count statistics per sentiment class:
+                mean  median  min  max   p90
+Sentiment                                   
+negative   11.715625     6.0    1  106  29.0
+neutral     7.049344     3.0    0  104  16.0
+positive    8.845277     4.0    0  108  22.0
+
+Preprocessing implication: negative reviews are noticeably longer on average
+  than positive ones (mean 2.3 vs
+  1.8 words in Review;
+  11.7 vs 8.8 words in Summary).
+  This is consistent with reviewers who are dissatisfied writing more.
+  For TF-IDF, document length can bias term frequencies; consider
+  sublinear TF scaling (use_idf=True, sublinear_tf=True in sklearn).
+  [saved] 03_length_by_sentiment.png
+  [saved] 04_violin_length_by_sentiment.png
+
+========================================================================
+  4. MOST FREQUENT WORDS PER SENTIMENT CLASS
+========================================================================
+NOTE: a minimal hand-crafted stop-word list is used (no external NLP libs).
+  Stop-words removed include common English function words and two domain
+  tokens ('product', 'item') that appear universally across all classes.
+
+--- Review: top words per sentiment class ---
+  POSITIVE (n=122,813):
+    good (12,317)  |  awesome (9,238)  |  terrific (9,014)  |  purchase (9,002)  |  wonderful (7,300)  |  worth (7,283)  |  nice (6,642)  |  great (4,768)  |  brilliant (4,668)  |  perfect (4,661)  |  best (4,642)  |  every (4,629)  |  penny (4,628)  |  buy (4,616)  |  excellent (4,611)
+  [saved] 05_review_top_words_positive.png
+  NEGATIVE (n=23,353):
+    money (2,194)  |  waste (2,110)  |  disappointed (1,693)  |  good (1,302)  |  better (1,163)  |  absolute (1,093)  |  rubbish (1,093)  |  terrible (1,089)  |  utterly (1,086)  |  worthless (1,065)  |  hated (1,054)  |  worst (1,042)  |  poor (1,034)  |  don't (1,034)  |  expectations (1,033)
+  [saved] 05_review_top_words_negative.png
+  NEUTRAL (n=8,309):
+    good (1,226)  |  nice (691)  |  okay (542)  |  does (461)  |  job (461)  |  decent (450)  |  fair (424)  |  specified (401)  |  quality (310)  |  better (256)  |  money (243)  |  worth (234)  |  value-for-money (225)  |  purchase (220)  |  awesome (217)
+  [saved] 05_review_top_words_neutral.png
+
+--- Summary: top words per sentiment class ---
+  POSITIVE (n=122,813):
+    good (54,029)  |  nice (26,822)  |  quality (14,515)  |  best (9,652)  |  flipkart (7,228)  |  price (7,185)  |  awesome (6,457)  |  super (5,922)  |  money (5,645)  |  excellent (4,946)  |  value (4,207)  |  sound (4,160)  |  buy (4,139)  |  happy (3,986)  |  great (3,882)
+  [saved] 06_summary_top_words_positive.png
+  NEGATIVE (n=23,353):
+    bad (5,045)  |  quality (4,779)  |  good (4,214)  |  dont (2,650)  |  buy (2,501)  |  worst (2,165)  |  working (2,086)  |  poor (2,075)  |  money (1,988)  |  waste (1,848)  |  low (954)  |  flipkart (899)  |  too (775)  |  small (774)  |  sound (757)
+  [saved] 06_summary_top_words_negative.png
+  NEUTRAL (n=8,309):
+    ok (2,070)  |  good (1,243)  |  quality (708)  |  small (564)  |  average (503)  |  size (407)  |  too (314)  |  bad (304)  |  price (293)  |  nice (262)  |  working (257)  |  okay (249)  |  buy (191)  |  dont (171)  |  sound (151)
+  [saved] 06_summary_top_words_neutral.png
+
+Generating combined top-words comparison chart ...
+  [saved] 07_review_top_words_comparison.png
+
+Generating normalised top-words comparison chart (per 1,000 samples) ...
+  [saved] 10_review_top_words_normalised.png
+
+NOTE: the normalised chart accounts for class imbalance (positive class is
+  ~5x larger than negative).  Compare 07 (raw) with 10 (normalised) to see
+  which words are truly distinctive per class vs. merely frequent overall.
+
+Preprocessing implication: words like 'good', 'great', 'best' appear
+  heavily in positive reviews, while 'bad', 'waste', 'poor' dominate
+  negative reviews.  This confirms that the text carries sentiment signal.
+  The 'not specified' placeholder is captured in the word frequency for
+  both classes — confirm it is excluded (placeholder_flag) in modelling.
+
+========================================================================
+  5. REPRESENTATIVE TEXT SAMPLES PER SENTIMENT CLASS
+========================================================================
+Selection strategy: 5 samples per class chosen to represent a range of
+  review lengths — 1 very short, 2 medium, 1 long, 1 random.
+  Excludes placeholder reviews (placeholder_flag != 'ok').
+
+--- POSITIVE samples ---
+  Rate=5.0  words=1
+  Summary : nice product
+  Review  : fabulous!
+
+  Rate=5.0  words=1
+  Summary : very good product for swimming
+  Review  : fabulous!
+
+  Rate=5.0  words=2
+  Summary : nice product
+  Review  : mind-blowing purchase
+
+  Rate=4.0  words=2
+  Summary : working for past one year without any problems
+  Review  : very good
+
+  Rate=5.0  words=22
+  Summary : hii ordered the product and got it delivered the next day there are many reviews against dlink 2750u but no reviews agai
+  Review  : brilliant device with a decent price if you are using any cable broadband(tikona,local cable broadband that do not require a telephone line)
+
+--- NEGATIVE samples ---
+  Rate=2.0  words=1
+  Summary : waste product
+  Review  : moderate
+
+  Rate=3.0  words=2
+  Summary : print quality very poor
+  Review  : just okay
+
+  Rate=1.0  words=2
+  Summary : screws came loosescratch on bottom cornernoisy machineimproper assemblingoverall not looking fresh piece machinebad purc
+  Review  : utterly disappointed
+
+  Rate=1.0  words=3
+  Summary : money waste very very bad productvery bad
+  Review  : waste of money!
+
+  Rate=1.0  words=15
+  Summary : this time flipkart has disappointed me big time by not arranging the demo and installation till date the ifb microwave o
+  Review  : hard time following up with flipkart for the installation and demo of the ifb microwave
+
+--- NEUTRAL samples ---
+  Rate=3.0  words=1
+  Summary : size of the plate is too small in this price
+  Review  : nice
+
+  Rate=4.0  words=1
+  Summary : good
+  Review  : value-for-money
+
+  Rate=5.0  words=2
+  Summary : i am happy very good product
+  Review  : mind-blowing purchase
+
+  Rate=3.0  words=2
+  Summary : moderate product
+  Review  : decent product
+
+  Rate=2.0  words=10
+  Summary : the product arrives you ask for a demo philips calls you once or twice you may not be free to answer they cancel your re
+  Review  : product and customer service should both be good - beware
+
+
+========================================================================
+  6. AMBIGUOUS AND CONTRADICTORY EXAMPLES
+========================================================================
+Strategy: surface examples where the sentiment label appears inconsistent
+  with the review text, using three lightweight signal checks:
+  (a) Rating-label discord: already flagged in cleaned data
+  (b) Negative-language in positive-labelled reviews (keyword heuristic)
+  (c) Positive-language in negative-labelled reviews (keyword heuristic)
+
+SCOPE LIMITATIONS (important):
+  * Checks (b) and (c) examine the Review column ONLY.  The Summary
+    column is not checked here because it often contains very different
+    phrasing from the Review and would require a separate keyword set.
+  * These are HEURISTIC checks — keyword presence does not prove that
+    a label is wrong.  A review saying 'waste of money, brilliant quality'
+    contains both positive and negative keywords but may be legitimately
+    positive overall.  Do NOT relabel rows based on this output alone.
+  * The keyword threshold (>=2 hits) was chosen to reduce false positives.
+    Lowering it to 1 hit would surface more candidates but with more noise.
+  * Short reviews (median 2 words) rarely trigger the >=2-keyword threshold;
+    this explains the low counts for checks (b) and (c).
+
+IMPORTANT: these heuristics do NOT relabel or remove any rows.  They are
+  purely diagnostic — the labels remain unchanged.
+
+
+========================================================================
+  6b. DUPLICATE TEXT PATTERN ANALYSIS (Review and Summary)
+========================================================================
+Goal: understand how duplicate text is distributed across sentiment classes
+  and whether it systematically skews any class.  No records are deleted.
+
+--- Review text duplicates ---
+  Unique Review texts     : 1,121
+  Duplicated Review texts : 192  (appearing in 153,354 rows)
+  Top 10 most repeated Review texts:
+    [7,624x]  'wonderful'  ->  {'positive': 7287, 'neutral': 216, 'negative': 121}
+    [5,714x]  'not specified'  ->  {'positive': 4319, 'negative': 994, 'neutral': 401}
+    [4,815x]  'great product'  ->  {'positive': 4695, 'neutral': 93, 'negative': 27}
+    [4,807x]  'brilliant'  ->  {'positive': 4663, 'neutral': 106, 'negative': 38}
+    [4,794x]  'awesome'  ->  {'positive': 4633, 'neutral': 113, 'negative': 48}
+    [4,784x]  'perfect product!'  ->  {'positive': 4644, 'neutral': 98, 'negative': 42}
+    [4,762x]  'worth every penny'  ->  {'positive': 4620, 'neutral': 100, 'negative': 42}
+    [4,739x]  'must buy!'  ->  {'positive': 4569, 'neutral': 134, 'negative': 36}
+    [4,732x]  'super!'  ->  {'positive': 4591, 'neutral': 97, 'negative': 44}
+    [4,729x]  'classy product'  ->  {'positive': 4583, 'neutral': 108, 'negative': 38}
+
+  Sentiment distribution — duplicate Review rows:
+Sentiment
+positive    79.5%
+negative    15.1%
+neutral      5.4%
+  Sentiment distribution — unique Review rows:
+Sentiment
+positive    76.6%
+negative    19.9%
+neutral      3.5%
+
+--- Summary text duplicates ---
+  Unique Summary texts     : 77,212
+  Duplicated Summary texts : 8,094  (appearing in 77,255 rows)
+  Top 10 most repeated Summary texts:
+    [6,784x]  'good'  ->  {'positive': 6742, 'neutral': 41, 'negative': 1}
+    [4,498x]  'nice'  ->  {'positive': 4477, 'neutral': 21}
+    [3,860x]  'good product'  ->  {'positive': 3847, 'neutral': 12, 'negative': 1}
+    [3,043x]  'nice product'  ->  {'positive': 3036, 'neutral': 7}
+    [2,040x]  'super'  ->  {'positive': 2035, 'neutral': 5}
+    [1,767x]  'very good'  ->  {'positive': 1753, 'neutral': 13, 'negative': 1}
+    [1,622x]  'very nice'  ->  {'positive': 1613, 'neutral': 8, 'negative': 1}
+    [1,310x]  'very good product'  ->  {'positive': 1306, 'neutral': 4}
+    [1,269x]  'ok'  ->  {'neutral': 1167, 'positive': 102}
+    [1,119x]  'excellent'  ->  {'positive': 1117, 'neutral': 2}
+
+  [saved] 11_duplicate_text_patterns.png
+Preprocessing implications:
+  * Many duplicated Review texts are generic one-word reviews ('awesome',
+    'terrific', 'wonderful') shared across products.  These inflate the
+    document count for the most common positive terms.
+  * Duplicates do not appear to favour one sentiment class over another
+    disproportionately — check the stacked-bar chart (11_duplicate_text_patterns).
+  * Before train/test splitting, consider grouping by Review text so the
+    same text does not appear in both train and test.
+(a) Rating-label discordances (from cleaning): 3,296 rows
+    low_rate_positive : 1,708
+    high_rate_negative: 1,588
+
+(b) Positive-labelled reviews with 2+ negative keywords: 0
+    Sample (up to 8 rows):
+(c) Negative-labelled reviews with 2+ positive keywords: 2
+    Sample (up to 8 rows):
+  pos_hits=2  Rate=5.0  discord=high_rate_negative
+  Review: the product was amazing worth buying
+
+  pos_hits=2  Rate=5.0  discord=high_rate_negative
+  Review: every penny worth for this product awesome product @ awesome
+
+  [saved] 08_ambiguous_examples_overview.png
+Preprocessing implications:
+  * Some 'positive' reviews contain explicitly negative language.
+    These may be sarcastic (e.g. 'worst product' in a 5-star review).
+  * Some 'negative' reviews contain positive language (e.g. mixed review
+    that praises delivery but criticises the product).
+  * Without confirmed label provenance (see cleaning report §9), it is
+    not safe to auto-correct these labels.
+  * Consider flagging or down-weighting high-discord rows during training.
+
+========================================================================
+  7. VISUALISATION – SENTIMENT CLASS OVERVIEW DASHBOARD
+========================================================================
+  [saved] 09_dataset_overview_dashboard.png
+
+========================================================================
+  FINDINGS SUMMARY & PREPROCESSING RECOMMENDATIONS
+========================================================================
+
+KEY FINDINGS
+------------
+1. TEXT LENGTH  (actual computed statistics)
+   - Review median word count : 2  |  p90 : 3  |  max : 22
+   - Summary median word count: 4  |  p90 : 23  |  max : 108
+   - Review median char count : 12  |  p90 : 20
+   - Summary median char count: 21  |  p90 : 126
+   - Important observation: despite being named 'Summary', the Summary column
+     has a HIGHER median word count (4) than Review (2).
+     Summary is the longer, body-like field; Review appears to be the headline.
+     This should inform which column is treated as the primary text feature.
+   - Negative reviews are longer on average: Review mean
+     2.3 vs positive 1.8 words;
+     Summary mean 11.7 vs 8.8 words.
+   - Reviews with 0 word count: 0 rows (all captured by placeholder_flag).
+
+2. VOCABULARY
+   - Positive reviews: dominated by 'good', 'awesome', 'terrific', 'wonderful',
+     'worth' — generic single-word praise (consistent with the short Review length).
+   - Negative reviews: dominated by 'money', 'waste', 'disappointed', 'rubbish',
+     'terrible' — clearly distinguishable vocabulary.
+   - Neutral reviews: 'okay', 'decent', 'fair', 'average' — hedging language.
+   - Normalised frequency chart (10_review_top_words_normalised) corrects for
+     class imbalance and shows which words are truly distinctive per class.
+   - 'not specified' appears in neutral frequency — rows with
+     placeholder_flag='placeholder_text' should be excluded from training.
+
+3. DUPLICATE TEXT
+   - A large share of rows have duplicated Review text
+     (see 11_duplicate_text_patterns; 153,354 rows affected).
+   - Top duplicated Review texts are generic single-word reviews: 'wonderful',
+     'awesome', 'terrific', 'perfect product!' etc.
+   - Sentiment class mix within duplicate vs unique rows is comparable,
+     so duplicates do not systematically inflate any single class.
+   - Risk: without deduplication, train/test splits may share identical texts.
+
+4. AMBIGUITY  (heuristic — Review column only)
+   - Rating-label discordances: 3,296 rows.
+   - Keyword-based heuristic (Review only) found very few additional cases;
+     the low hit count is explained by the median Review length of 2 words —
+     a 2-word review rarely contains 2+ keywords from either keyword set.
+   - The Summary column was NOT checked; if the Summary carries different
+     language from the Review it may surface additional ambiguous cases.
+
+5. CLASS IMBALANCE
+   - Positive: ~79%, Negative: ~15%, Neutral: ~5%.
+   - Any classifier trained without balancing will be biased toward
+     positive predictions.
+
+PREPROCESSING RECOMMENDATIONS
+------------------------------
+A. Primary text feature: use Summary as the primary text column for TF-IDF
+   vectorisation (median 4 words, p90 23 words) rather than Review
+   (median 2 words, p90 3 words).  For TF-IDF, very short documents
+   produce sparse, low-information vectors.  Combining both columns
+   (e.g. concatenation before vectorisation) is an alternative worth testing.
+
+B. Vocabulary ceiling for TF-IDF: set max_features=5,000–20,000 and
+   min_df=5 to suppress rare words.  Sublinear TF scaling (sublinear_tf=True)
+   will reduce the influence of class-size differences on term weights.
+
+C. Exclude placeholders: rows where placeholder_flag != 'ok' (5,723 rows)
+   carry no linguistic signal — exclude from training.
+
+D. Deduplication: before train/test splitting, deduplicate on Review text
+   (or on the concatenated Review+Summary) so identical texts do not appear
+   in both splits.  See dup_same_product_flag (144,544 rows) and
+   dup_cross_product_flag (153,335 rows).
+
+E. Class balancing: use class_weight='balanced' in sklearn or manual
+   oversampling for neutral (~5.4%) to prevent the model ignoring it.
+
+F. Rate column: do NOT use Rate as a model input feature — its near-
+   deterministic correlation with Sentiment labels means including it would
+   trivialise the classification task.
+
+G. Ambiguous examples: rating-label discordant rows and high-conflict-keyword
+   rows should be evaluated separately — include them in a baseline run first,
+   then exclude and compare metrics.
+
+
+========================================================================
+  SAVE EDA REPORT
+========================================================================

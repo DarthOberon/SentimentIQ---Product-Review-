@@ -1,0 +1,500 @@
+
+========================================================================
+  0. SHA-256 INTEGRITY CHECK
+========================================================================
+SHA-256 of Dataset-SA.csv (before processing): 76dbf0cd862347742506769d9c1e3c5b9bcbc540076474ec8a055a2f8b43a787
+
+========================================================================
+  1. LOAD DATASET
+========================================================================
+Source file  : C:\Aryan\Winter_Internship_Notes\SentimentIQ\Dataset-SA.csv
+Shape        : 205,052 rows x 6 columns
+Columns      : ['product_name', 'product_price', 'Rate', 'Review', 'Summary', 'Sentiment']
+
+Data-types:
+  product_name         str
+  product_price        str
+  Rate                 str
+  Review               str
+  Summary              str
+  Sentiment            str
+
+First 3 rows (raw):
+                                                                                                                product_name product_price Rate   Review                                                                                         Summary Sentiment
+0  Candes 12 L Room/Personal Air Cooler??????(White, Black, Elegant High Speed-Honey Comb Cooling Pad & Ice Chamber, Blower)          3999    5   super!  great cooler excellent air flow and for this price its so amazing and unbelievablejust love it  positive
+1  Candes 12 L Room/Personal Air Cooler??????(White, Black, Elegant High Speed-Honey Comb Cooling Pad & Ice Chamber, Blower)          3999    5  awesome                                                           best budget 2 fit cooler nice cooling  positive
+2  Candes 12 L Room/Personal Air Cooler??????(White, Black, Elegant High Speed-Honey Comb Cooling Pad & Ice Chamber, Blower)          3999    3     fair                                              the quality is good but the power of air is decent  positive
+
+========================================================================
+  2. EXACT DUPLICATE ROWS
+========================================================================
+Rows before  : 205,052
+Exact dupes  : 34,375
+Rows after   : 170,677
+
+Decision: exact duplicates removed (identical on ALL columns).
+
+========================================================================
+  3. MISSING VALUES
+========================================================================
+               missing_count  missing_%
+product_name               0       0.00
+product_price              0       0.00
+Rate                       0       0.00
+Review                 16202       9.49
+Summary                   10       0.01
+Sentiment                  0       0.00
+
+-- product_name & product_price --
+  These are product metadata, not part of the review text.
+  Missing product_name or product_price does NOT invalidate a review.
+  Decision: keep rows; leave NaN as-is (they won't be model inputs).
+
+-- Rate --
+  Rate is an integer 1-5 star rating.
+  Decision: do NOT impute - inventing a rating would introduce bias.
+  Rows with missing Rate will be retained with NaN so they remain
+  available for text-only modelling later.
+
+-- Review (the main text feature) --
+  Missing Review count: 16,202
+  Decision: drop rows where Review is NaN - there is nothing to
+  classify without a review text.
+  Rows after dropping empty reviews: 154,475
+
+-- Summary --
+  Missing Summary count: 8
+  Decision: fill NaN Summary with empty string (''). Summary is a
+  supplementary field; its absence does not invalidate the row.
+
+-- Sentiment --
+  Missing Sentiment count: 0
+  No missing Sentiment values - nothing to drop.
+
+========================================================================
+  4. TEXT CLEANING  (Review & Summary)
+========================================================================
+Rows with non-ASCII characters in Review  (before cleaning): 4
+Rows with non-ASCII characters in Summary (before cleaning): 0
+Scope: this experiment targets English text.  Non-ASCII characters that
+  are not standard Latin letters or common punctuation will be removed.
+  Specifically, the cleaning regex keeps:
+    - Printable ASCII (U+0020 to U+007E)
+    - Latin Extended-A/B supplement (U+00C0 to U+024F)
+  Everything outside those ranges (Devanagari, emoji, mojibake, etc.)
+  is stripped.  This choice is DOCUMENTED here and in the report.
+  If multilingual support is required, this step must be revised.
+  Review rows affected  : 4
+  Summary rows affected : 0
+
+Transformations applied to Review and Summary columns:
+  1. Strip leading/trailing whitespace
+  2. Collapse internal whitespace runs -> single space
+  3. Lower-case all text
+  4. Remove characters outside printable ASCII + Latin Extended-A/B
+     (see scope note; non-ASCII row count reported above)
+  5. Collapse repeated punctuation (e.g. '!!!' -> '!')
+
+Sample - before vs. after (first 5 rows):
+  Row 0  Review before : 'super!'
+  Row 0  Review after  : 'super!'
+
+  Row 1  Review before : 'awesome'
+  Row 1  Review after  : 'awesome'
+
+  Row 2  Review before : 'fair'
+  Row 2  Review after  : 'fair'
+
+  Row 3  Review before : 'useless product'
+  Row 3  Review after  : 'useless product'
+
+  Row 4  Review before : 'fair'
+  Row 4  Review after  : 'fair'
+
+-- Whitespace-only / empty reviews after text cleaning --
+  Count: 0
+  None found - no additional rows dropped.
+
+========================================================================
+  5. RATE COLUMN - VALIDATION
+========================================================================
+Expected valid range : 1 - 5 (integer)
+Non-numeric Rate entries : 3
+Out-of-range Rate values : 0
+
+Rate value distribution (before coercion):
+Rate
+1                                                                    17475
+2                                                                     5279
+3                                                                    12500
+4                                                                    30487
+5                                                                    88731
+Bajaj DX 2 L/W Dry Iron                                                  1
+Nova Plus Amaze NI 10 1100 W Dry Iron?ÃÂ¿?ÃÂ¿(Grey & Turquoise)        1
+Pigeon Favourite Electric Kettle??????(1.5 L, Silver, Black)             1
+
+rate_flag distribution:
+rate_flag
+ok         154472
+missing         3
+
+Decision: out-of-range and missing Rates are FLAGGED (column 'rate_flag')
+  but NOT dropped. The review text is still valid for NLP.
+
+========================================================================
+  6. SENTIMENT COLUMN - VALIDATION
+========================================================================
+Expected labels  : ['negative', 'neutral', 'positive']
+Unexpected labels: 0
+  All Sentiment labels are within expected set.
+
+Sentiment value distribution (after casing normalisation):
+Sentiment
+positive    122813
+negative     23353
+neutral       8309
+
+========================================================================
+  7. DUPLICATE REVIEW TEXT
+========================================================================
+[same-product]  Rows sharing identical Review text for the SAME product: 144,544
+  Top repeated (product_name, Review) pairs:
+                                                                                                                      product_name         Review  count
+10326                                                                                  Men Regular Fit Black Cotton Blend Trousers  not specified    936
+10329                                                                                               Men Solid MidCalfCrewPack of 4  not specified    506
+10327                                                                                     Men Slim Fit Black Cotton Blend Trousers  not specified    337
+2140                                                                                Baby Boys  Baby Girls Casual Tshirt ShortsBlue  not specified    326
+10325                                                                                     Men  Women Striped Ankle LengthPack of 7  not specified    307
+2141                                                                              Baby Boys  Baby Girls Casual Tshirt ShortsYellow  not specified    278
+17844  cello Pack of 18 Opalware Cello Dazzle Lush Fiesta Opalware Dinner Set, 18 Pieces Dinner SetÃÂ ÃÂ (White, Microwave Safe)      wonderful    238
+2139                                                                                 Baby Boys  Baby Girls Casual Tshirt PantBlack  not specified    237
+15793                                                                                             TW0TG7304 Analog Watch   For Men  not specified    215
+12238                                                                                   Pack of 2 Men Solid Black Grey Track Pants  not specified    207
+
+[cross-product] Rows sharing identical Review text ACROSS different products: 153,335
+  Distinct Review texts appearing across >1 product: 183
+  Top cross-product Review texts (by occurrence count):
+                Review  count
+171          wonderful   7624
+115      not specified   5714
+75       great product   4815
+28           brilliant   4807
+8              awesome   4794
+121   perfect product!   4784
+177  worth every penny   4762
+105          must buy!   4739
+140             super!   4732
+30      classy product   4729
+
+Decision: both duplicate types are flagged separately but NOT removed.
+  They may represent genuine repeat purchases, placeholder text, or
+  copy-paste behaviour; domain-expert adjudication is required.
+  Flags added:
+    dup_same_product_flag  : review text repeated for the same product
+    dup_cross_product_flag : review text repeated across different products
+
+========================================================================
+  8. PLACEHOLDER / GENERIC REVIEW INVESTIGATION
+========================================================================
+Exact-match placeholder reviews (e.g. 'not specified', 'n/a'): 5,714
+Very short reviews (1-3 chars):                                 9
+Total placeholder / near-empty reviews:                         5,723
+
+Sentiment distribution within placeholder reviews:
+Sentiment
+positive    4327
+negative     994
+neutral      402
+
+Top placeholder Review values by frequency:
+Review
+not specified    5714
+wow                 2
+:)                  2
+?                   1
+otg                 1
+box                 1
+vfm                 1
+ff                  1
+
+Decision: placeholder reviews are FLAGGED via 'placeholder_flag' but NOT
+  removed.  They may still carry a valid Sentiment label (e.g. a buyer
+  who gave 1 star and left 'not specified' is implicitly negative).
+  Downstream NLP stages should consider excluding or down-weighting them.
+
+========================================================================
+  9. LABEL PROVENANCE INVESTIGATION
+========================================================================
+Context
+-------
+The original label-generation methodology is UNVERIFIED.  The dataset
+source does not document how Sentiment labels were assigned.  Two
+common strategies exist:
+  (A) Rating-derived: labels were assigned programmatically from the
+      star rating (e.g. 4-5 -> positive, 1-2 -> negative, 3 -> neutral).
+  (B) Human-annotated: labels reflect the sentiment of the review text,
+      independent of the star rating.
+
+IMPORTANT DISTINCTION
+---------------------
+  Rating-derived labels are NOT direct target leakage in themselves.
+  Leakage only occurs if the Rate column is used as a model INPUT feature
+  alongside those labels.  If Rate is excluded from the feature set,
+  the model learns from text -> label, which is valid even if labels
+  were originally derived from ratings.
+  The concern is about LABEL QUALITY (do labels reflect text sentiment?)
+  rather than leakage in the strict ML sense.
+
+Cross-tabulation: Rate x Sentiment
+Sentiment  negative  neutral  positive     All
+Rate                                          
+1.0           15364     1014      1097   17475
+2.0            3829      839       611    5279
+3.0            2571     2893      7036   12500
+4.0             822     1661     28004   30487
+5.0             766     1902     86063   88731
+All           23352     8309    122811  154472
+
+Label breakdown per star rating:
+  Rate 1  pos=  6.3%  neg= 87.9%  neu=  5.8%  (n=17,475)
+  Rate 2  pos= 11.6%  neg= 72.5%  neu= 15.9%  (n=5,279)
+  Rate 3  pos= 56.3%  neg= 20.6%  neu= 23.1%  (n=12,500)
+  Rate 4  pos= 91.9%  neg=  2.7%  neu=  5.4%  (n=30,487)
+  Rate 5  pos= 97.0%  neg=  0.9%  neu=  2.1%  (n=88,731)
+
+Observations (correlational, not conclusive)
+--------------------------------------------
+  * Ratings 4-5 are strongly correlated with 'positive' labels (~92-97%).
+  * Ratings 1-2 are strongly correlated with 'negative' labels (~73-88%).
+  * Rating 3 is split across all three labels, suggesting a possible
+    manual annotation decision point.
+  * This pattern is CONSISTENT WITH but does not PROVE rating-derived
+    labelling.  A human annotator reading negative-language 5-star reviews
+    could also produce a minority of high-rate/negative-label rows.
+  * The original methodology is unverified.  Treat these as a strong
+    correlation, not confirmed evidence of programmatic derivation.
+
+Rating-label discordances - low rating (<=2) with 'positive' label : 1,708
+Rating-label discordances - high rating (>=4) with 'negative' label: 1,588
+
+Note: discordant rows exist under BOTH strategies:
+  - Under strategy A, they would be labelling errors.
+  - Under strategy B, they may be genuine (sarcasm, mixed review).
+  Without confirmed label provenance, do NOT delete or relabel them.
+
+  Low-rating / positive label sample (first 5):
+     Rate                     Review                                                                                                                                                                                                  Summary Sentiment
+59    1.0                  worthless                                                        the product doesnt cool as rated by other customers the cooling is very slow very wrost product i recommend to not buy this item wastage of money  positive
+73    1.0            useless product            dont buy maharaja whiteline coolers they have cheap aluminum motors that are good for at max 2 years repair cost of these motors is so high that u would want to sell rather than repair them  positive
+86    2.0  expected a better product  this is my review after using this product for a week1air throw is good2produce less noise3good product at reasonable pricebut it never open from behindnot easy to cleanrefill the watercable is short  positive
+126   2.0                bad quality                                                                                                                                                                fan speed is slow and making lot of noise  positive
+147   1.0          absolute rubbish!                                                                                                                                                 speed of cooler is slower than fan after one week of use  positive
+
+  High-rating / negative label sample (first 5):
+     Rate            Review                                                                                                                                  Summary Sentiment
+123   5.0  perfect product!                                                                                     not working motors and very bad poor maharaja cooler  negative
+359   4.0   value-for-money  first thing cooler is very silent at the lowest speed noise is minimalsecond all the other things is equivalent to 1015000 price cooler  negative
+395   5.0    classy product                                                                                   good but there is have no stand thats much desopointed  negative
+469   5.0         brilliant                                                                                                                 good productbuying worst  negative
+544   5.0          terrific                                                                                                  nice products but one problem brod size  negative
+
+Decision: discordances are FLAGGED via 'rating_label_discord_flag'.
+  They are NOT dropped or relabelled.
+
+========================================================================
+  10. SENTIMENT DISTRIBUTION - BEFORE vs. AFTER CLEANING
+========================================================================
+           original_count  cleaned_count  delta
+Sentiment                                      
+positive           166581         122813 -43768
+negative            28232          23353  -4879
+neutral             10239           8309  -1930
+
+Total rows  -  original: 205,052  |  cleaned: 154,475  |  delta: -50,577
+
+Note: class proportions changed modestly after cleaning because rows
+  were removed (missing Review text and exact duplicates).  The majority
+  class (positive) shrank slightly in relative share, while negative and
+  neutral shares increased slightly.  No class was selectively removed.
+  Positive:negative:neutral ratios before and after are compared below:
+  positive    original:  81.2%  |  cleaned:  79.5%  |  change: -1.7pp
+  negative    original:  13.8%  |  cleaned:  15.1%  |  change: +1.3pp
+  neutral     original:   5.0%  |  cleaned:   5.4%  |  change: +0.4pp
+
+========================================================================
+  11. FINAL SHAPE & FLAG SUMMARY
+========================================================================
+Final cleaned dataset shape: 154,475 rows x 12 columns
+Columns: ['product_name', 'product_price', 'Rate', 'Review', 'Summary', 'Sentiment', 'rate_flag', 'sentiment_flag', 'dup_same_product_flag', 'dup_cross_product_flag', 'placeholder_flag', 'rating_label_discord_flag']
+
+Flag column summary:
+  rate_flag:
+  rate_flag
+  ok         154472
+  missing         3
+
+  sentiment_flag:
+  sentiment_flag
+  ok    154475
+
+  dup_same_product_flag:
+  dup_same_product_flag
+  dup_same_product    144544
+  ok                    9931
+
+  dup_cross_product_flag:
+  dup_cross_product_flag
+  dup_cross_product    153335
+  ok                     1140
+
+  placeholder_flag:
+  placeholder_flag
+  ok                  148752
+  placeholder_text      5714
+  too_short                9
+
+  rating_label_discord_flag:
+  rating_label_discord_flag
+  ok                    151179
+  low_rate_positive       1708
+  high_rate_negative      1588
+
+
+========================================================================
+  12. REMAINING CONCERNS & READINESS RECOMMENDATION
+========================================================================
+
+REMAINING DATA-QUALITY CONCERNS
+--------------------------------
+1. LABEL PROVENANCE UNVERIFIED
+   A strong correlation exists between star ratings and Sentiment labels
+   (97% of 5-star reviews are labelled 'positive'; 88% of 1-star reviews
+   are labelled 'negative').  This is consistent with rating-derived
+   labelling, but the original methodology is UNVERIFIED.  It is also
+   consistent with human annotators accurately labelling predominantly
+   positive 5-star reviews.
+
+   IMPORTANT: rating-derived labels do not constitute target leakage
+   unless the Rate column is included as a model input feature.
+   If Rate is excluded from the feature set, the model learns from
+   text -> label, which remains valid regardless of how labels were
+   generated.  The concern is label QUALITY, not leakage in the strict
+   ML sense.
+
+   Recommendation: Either confirm the label-generation methodology with
+   the dataset source, or treat labels as 'rating-correlated annotations'
+   and document that constraint explicitly.
+
+2. RATING-LABEL DISCORDANCES (flagged, not removed)
+   Rows exist where a 1-2 star review carries a 'positive' label, or a
+   4-5 star review carries a 'negative' label.  Under a rating-derivation
+   model these would be errors; under human annotation they may be
+   legitimate (sarcasm, mixed sentiment).  Flagged as
+   'rating_label_discord_flag'; NOT relabelled or deleted.
+
+3. DUPLICATE REVIEW TEXT (flagged, not removed)
+   - same-product duplicates : see 'dup_same_product_flag'
+   - cross-product duplicates: see 'dup_cross_product_flag'
+   If left in training data, they can inflate model confidence.
+   Consider deduplication per (product, review) for training splits.
+
+4. PLACEHOLDER / GENERIC REVIEWS (flagged, not removed)
+   Reviews such as 'not specified' or single-character entries carry no
+   linguistic sentiment signal.  Flagged as 'placeholder_flag'.
+   Downstream NLP stages should consider excluding or down-weighting them.
+
+5. CLASS IMBALANCE
+   Positive reviews account for ~79% of the cleaned dataset.  Without
+   class-weighting or resampling, a classifier will be biased toward
+   the majority class.
+
+6. NOISY / NON-STANDARD LANGUAGE
+   Reviews contain phonetic spellings (e.g. 'awsm'), run-together words,
+   and minimal punctuation.  Requires spell-correction or subword
+   tokenisation at the NLP preprocessing stage.
+
+7. UNICODE SCOPE RESTRICTION
+   This cleaning run removes non-ASCII characters outside Latin Extended-A/B
+   (see Section 4 for affected row count).  If multilingual reviews exist
+   (e.g. Hindi in Devanagari script), they will have their non-Latin
+   characters stripped.  Review the non-ASCII count; if significant,
+   consider a multilingual tokeniser or a separate pipeline.
+
+8. PRODUCT-NAME ENCODING ARTEFACTS
+   Product names contain replacement characters from a UTF-8/cp1252
+   mismatch.  This does not affect the review text columns.
+
+READINESS FOR NEXT STAGE (NLP PREPROCESSING)
+---------------------------------------------
+[OK] Exact duplicates removed.
+[OK] Missing values handled with documented rationale.
+[OK] Text normalised (lower-case, whitespace, Unicode scope documented).
+[OK] Rate validated and flagged.
+[OK] Sentiment casing normalised; original labels unchanged.
+[OK] Duplicate reviews flagged with two separate flags.
+[OK] Placeholder / generic reviews flagged separately.
+[OK] Rating-label discordances flagged (not relabelled).
+[OK] Label provenance noted as unverified with nuanced discussion.
+[OK] Original CSV untouched.
+
+VERDICT: The dataset is CONDITIONALLY READY for NLP preprocessing.
+Before supervised training, explicitly document the label provenance
+uncertainty (concern #1) and exclude the Rate column from model inputs.
+Use the flag columns to selectively filter rows for each experimental run.
+
+
+========================================================================
+  13. SAVE CLEANED CSV
+========================================================================
+Cleaned CSV saved -> C:\Aryan\Winter_Internship_Notes\SentimentIQ\dataset\cleaned\cleaned_reviews.csv
+(Report will be written AFTER validation completes — see Section 14.)
+
+========================================================================
+  14. FINAL VALIDATION - ROUND-TRIP LOAD & INTEGRITY CHECKS
+========================================================================
+Re-loaded cleaned CSV from: C:\Aryan\Winter_Internship_Notes\SentimentIQ\dataset\cleaned\cleaned_reviews.csv
+Shape: 154,475 rows x 12 columns
+
+-- 14a. SHA-256 integrity of original CSV --
+  [PASS] Original CSV SHA-256 unchanged  (before=76dbf0cd86234774...  after=76dbf0cd86234774...)
+
+-- 14b. Dimension checks --
+  [PASS] Row count matches  (expected 154,475, got 154,475)
+  [PASS] Column count matches  (expected 12, got 12)
+
+-- 14c. Expected columns present --
+  [PASS] No expected columns missing
+  [PASS] No unexpected extra columns
+  Columns: ['product_name', 'product_price', 'Rate', 'Review', 'Summary', 'Sentiment', 'rate_flag', 'sentiment_flag', 'dup_same_product_flag', 'dup_cross_product_flag', 'placeholder_flag', 'rating_label_discord_flag']
+
+-- 14d. Flag column value-count comparison (in-memory vs reloaded) --
+  [PASS] rate_flag value counts match
+    missing:3  ok:154472
+  [PASS] sentiment_flag value counts match
+    ok:154475
+  [PASS] dup_same_product_flag value counts match
+    dup_same_product:144544  ok:9931
+  [PASS] dup_cross_product_flag value counts match
+    dup_cross_product:153335  ok:1140
+  [PASS] placeholder_flag value counts match
+    ok:148752  placeholder_text:5714  too_short:9
+  [PASS] rating_label_discord_flag value counts match
+    high_rate_negative:1588  low_rate_positive:1708  ok:151179
+
+-- 14e. Sentiment distribution comparison (in-memory vs reloaded) --
+  [PASS] Sentiment value counts match
+    negative:23353  neutral:8309  positive:122813
+
+-- 14f. Missing value check (reloaded file) --
+  Columns with missing values in reloaded file:
+  Rate       3
+  Summary    8
+  [PASS] No unexpected missing values
+
+========================================================================
+VALIDATION RESULT: ALL CHECKS PASSED.
+========================================================================
+
+========================================================================
+  15. SAVE REPORT
+========================================================================

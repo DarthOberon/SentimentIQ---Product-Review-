@@ -1,0 +1,220 @@
+
+========================================================================
+  0. LOAD CLEANED DATASET
+========================================================================
+Loaded : C:\Aryan\Winter_Internship_Notes\SentimentIQ\dataset\cleaned\cleaned_reviews.csv
+Shape  : 154,475 rows x 12 columns
+Sentiment distribution (full cleaned dataset):
+Sentiment
+positive    122813
+negative     23353
+neutral       8309
+
+========================================================================
+  1. FILTER – EXCLUDE PLACEHOLDER ROWS
+========================================================================
+Keeping only rows where placeholder_flag == 'ok'.
+Reason: placeholder reviews (e.g. 'not specified', 1-3 char texts)
+  carry no linguistic sentiment signal and would add noise to the
+  preprocessed corpus.
+
+Rows in cleaned dataset   : 154,475
+Rows excluded (placeholder): 5,723
+Rows retained              : 148,752
+
+Sentiment distribution after filtering:
+Sentiment
+positive    118486
+negative     22359
+neutral       7907
+
+========================================================================
+  2. BUILD TEXT VARIANTS
+========================================================================
+Three variants are prepared:
+  a) review   – the Review column (short headline)
+  b) summary  – the Summary column (longer body text)
+  c) combined – Review + single space + Summary
+All variants inherit the already-cleaned text (lower-case, normalised
+whitespace, punctuation-collapsed, non-ASCII stripped).
+
+Sample raw texts before tokenisation (first 3 rows):
+  [0] Review  : 'super!'
+  [0] Summary : 'great cooler excellent air flow and for this price its so amazing and unbelievablejust love it'
+  [0] Combined: 'super! great cooler excellent air flow and for this price its so amazing and unbelievablejust love it'
+
+  [1] Review  : 'awesome'
+  [1] Summary : 'best budget 2 fit cooler nice cooling'
+  [1] Combined: 'awesome best budget 2 fit cooler nice cooling'
+
+  [2] Review  : 'fair'
+  [2] Summary : 'the quality is good but the power of air is decent'
+  [2] Combined: 'fair the quality is good but the power of air is decent'
+
+
+========================================================================
+  3. TOKENISATION
+========================================================================
+Tokeniser behaviour:
+  1. Lowercase (re-confirmed)
+  2. In-word apostrophes preserved (don't -> don't)
+  3. All other punctuation replaced with spaces
+  4. Whitespace collapsed and stripped
+  5. Split on whitespace
+  6. Empty tokens discarded
+
+Negation words preserved (never removed at this stage):
+  aren't, barely, can't, cannot, couldn't, daren't, didn't, doesn't, don't, hadn't, hardly, hasn't, haven't, isn't, mightn't, mustn't, needn't, neither, never, no, nobody, nor, not, nothing, nowhere, scarcely, shan't, shouldn't, wasn't, weren't, won't, wouldn't
+
+NOT applied: stopword removal, stemming, lemmatisation, TF-IDF.
+
+Tokenising variant: review ...
+Tokenising variant: summary ...
+Tokenising variant: combined ...
+Tokenisation complete.
+
+========================================================================
+  4. PER-VARIANT STATISTICS
+========================================================================
+--- Variant: REVIEW ---
+  Total rows   : 148,752
+  Empty texts  : 0
+  Non-empty    : 148,752
+  Unique texts : 1,250
+  Word count   : mean=2.0  median=2  min=1  max=24  p90=3
+
+  Rows containing a negation word: 4,334 (2.9%)
+
+  Sample tokenised texts (first 5 non-empty rows):
+    [0]  Sentiment=positive
+           Input : 'super!'
+           Output: 'super'
+    [1]  Sentiment=positive
+           Input : 'awesome'
+           Output: 'awesome'
+    [2]  Sentiment=positive
+           Input : 'fair'
+           Output: 'fair'
+    [3]  Sentiment=negative
+           Input : 'useless product'
+           Output: 'useless product'
+    [4]  Sentiment=neutral
+           Input : 'fair'
+           Output: 'fair'
+
+  Sample rows containing negation words (first 3):
+    [50]  'good not best'
+    [80]  'not good'
+    [209]  'not recommended at all'
+
+--- Variant: SUMMARY ---
+  Total rows   : 148,752
+  Empty texts  : 8
+  Non-empty    : 148,744
+  Unique texts : 82,390
+  Word count   : mean=9.3  median=4  min=0  max=108  p90=24
+
+  Rows containing a negation word: 18,538 (12.5%)
+
+  Sample tokenised texts (first 5 non-empty rows):
+    [0]  Sentiment=positive
+           Input : 'great cooler excellent air flow and for this price its so amazing and unbelievablejust love it'
+           Output: 'great cooler excellent air flow and for this price its so amazing and unbelievablejust love it'
+    [1]  Sentiment=positive
+           Input : 'best budget 2 fit cooler nice cooling'
+           Output: 'best budget 2 fit cooler nice cooling'
+    [2]  Sentiment=positive
+           Input : 'the quality is good but the power of air is decent'
+           Output: 'the quality is good but the power of air is decent'
+    [3]  Sentiment=negative
+           Input : 'very bad product its a only a fan'
+           Output: 'very bad product its a only a fan'
+    [4]  Sentiment=neutral
+           Input : 'ok ok product'
+           Output: 'ok ok product'
+
+  Sample rows containing negation words (first 3):
+    [37]  'cooler is big and wide maharaja brand trust y every thing is good about cooler create less noise only thing i
+    [39]  'awesome air cooleri was looking for a cooler under this range and this has fulfilled my requirement this has 
+    [40]  'purchased after a lot of discussions and reviews i would say this the best which gives you the comfort needed
+
+--- Variant: COMBINED ---
+  Total rows   : 148,752
+  Empty texts  : 0
+  Non-empty    : 148,752
+  Unique texts : 97,771
+  Word count   : mean=11.3  median=6  min=1  max=113  p90=26
+
+  Rows containing a negation word: 21,069 (14.2%)
+
+  Sample tokenised texts (first 5 non-empty rows):
+    [0]  Sentiment=positive
+           Input : 'super! great cooler excellent air flow and for this price its so amazing and unbelievablejust love 
+           Output: 'super great cooler excellent air flow and for this price its so amazing and unbelievablejust love i
+    [1]  Sentiment=positive
+           Input : 'awesome best budget 2 fit cooler nice cooling'
+           Output: 'awesome best budget 2 fit cooler nice cooling'
+    [2]  Sentiment=positive
+           Input : 'fair the quality is good but the power of air is decent'
+           Output: 'fair the quality is good but the power of air is decent'
+    [3]  Sentiment=negative
+           Input : 'useless product very bad product its a only a fan'
+           Output: 'useless product very bad product its a only a fan'
+    [4]  Sentiment=neutral
+           Input : 'fair ok ok product'
+           Output: 'fair ok ok product'
+
+  Sample rows containing negation words (first 3):
+    [37]  'good quality product cooler is big and wide maharaja brand trust y every thing is good about cooler create le
+    [39]  'excellent awesome air cooleri was looking for a cooler under this range and this has fulfilled my requirement
+    [40]  'great product purchased after a lot of discussions and reviews i would say this the best which gives you the 
+
+
+========================================================================
+  5. SAVE OUTPUT CSVs
+========================================================================
+  Saved variant_review.csv  (148,752 rows, 9 columns)
+  Saved variant_summary.csv  (148,752 rows, 9 columns)
+  Saved variant_combined.csv  (148,752 rows, 9 columns)
+
+Column layout of each output CSV:
+  original_index  – row position in the full cleaned CSV (0-based)
+  Sentiment       – unchanged label from cleaning
+  <flag columns>  – all 6 quality flags from cleaning (unchanged)
+  tokens_<name>   – tokenised text string for this variant
+  Total columns per file: 9 (original_index + Sentiment + 6 flags + 1 token column)
+
+========================================================================
+  6. ROUND-TRIP VERIFICATION
+========================================================================
+  [PASS] variant_review.csv  rows=148,752  col_present=True  original_index_col=True  idx_values_match=True  sentiment_dist_match=True
+  [PASS] variant_summary.csv  rows=148,752  col_present=True  original_index_col=True  idx_values_match=True  sentiment_dist_match=True
+  [PASS] variant_combined.csv  rows=148,752  col_present=True  original_index_col=True  idx_values_match=True  sentiment_dist_match=True
+
+Original cleaned CSV untouched: C:\Aryan\Winter_Internship_Notes\SentimentIQ\dataset\cleaned\cleaned_reviews.csv
+  [PASS] shape (154475, 12) (expected (154475, 12))
+
+========================================================================
+  7. SUMMARY
+========================================================================
+Rows in cleaned CSV          : 154,475
+Rows excluded (placeholder)  : 5,723
+Rows in preprocessed output  : 148,752
+
+Variant        Non-empty      Unique   Median wc   With negation
+------------------------------------------------------------------------
+review           148,752       1,250           2           4,334
+summary          148,744      82,390           4          18,538
+combined         148,752      97,771           6          21,069
+
+Next steps (not implemented here):
+  - Stopword removal (keep NEGATION_WORDS excluded from removal list)
+  - Stemming / lemmatisation
+  - TF-IDF vectorisation
+  - Train / validation / test split
+
+Overall verification: ALL CHECKS PASSED
+
+========================================================================
+  SAVE REPORT
+========================================================================

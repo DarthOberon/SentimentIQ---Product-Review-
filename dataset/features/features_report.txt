@@ -1,0 +1,342 @@
+
+========================================================================
+  0. OVERVIEW
+========================================================================
+Variants processed : review, summary, combined
+TF-IDF settings:
+  max_features       = 20000
+  min_df             = 5
+  sublinear_tf       = True
+  ngram_range        = (1, 2)
+  analyzer           = word
+  strip_accents      = None
+  lowercase          = False
+  token_pattern      = (?u)\b\w[\w']*\b
+
+Split: StratifiedGroupKFold(n_splits=5), 1 fold as test set (~80/20).
+  Groups = exact tokenised text string.
+  Guarantee: identical texts appear in train OR test, never both.
+  Limitation: a group that spans all 3 sentiment classes cannot be
+  placed entirely in one fold without breaking stratification.
+  Such groups will be noted in the report.
+
+========================================================================
+  VARIANT: REVIEW
+========================================================================
+--- S1. Load ---
+  Loaded variant_review.csv  shape=(148752, 9)
+  Columns: ['original_index', 'Sentiment', 'rate_flag', 'sentiment_flag', 'dup_same_product_flag', 'dup_cross_product_flag', 'placeholder_flag', 'rating_label_discord_flag', 'tokens_review']
+
+--- S2. Empty text inspection ---
+  Empty texts found: 0
+  No empty texts — no rows excluded.
+  Working row count: 148,752
+
+--- S3. Duplicate text — sentiment label conflict audit ---
+  A 'conflict group' is a set of rows sharing the same tokenised text
+  but carrying more than one distinct Sentiment label.
+  Total distinct text groups      : 1,250
+  Groups with conflicting labels  : 89
+  Rows in conflict groups         : 147,442
+  Top 10 conflict groups (text truncated to 60 chars):
+    'absolute rubbish' -> {'negative': 1090, 'neutral': 94, 'positive': 75}
+    'bad quality' -> {'negative': 641, 'neutral': 127, 'positive': 111}
+    'awesome' -> {'positive': 4638, 'neutral': 113, 'negative': 48}
+    'delightful' -> {'positive': 2704, 'neutral': 150, 'negative': 83}
+    'decent product' -> {'positive': 1118, 'neutral': 450, 'negative': 397}
+    'classy product' -> {'positive': 4583, 'neutral': 108, 'negative': 38}
+    'could be way better' -> {'negative': 551, 'neutral': 135, 'positive': 81}
+    'brilliant' -> {'positive': 4663, 'neutral': 106, 'negative': 38}
+    'best in the market' -> {'positive': 4543, 'neutral': 98, 'negative': 29}
+    'fabulous' -> {'positive': 4562, 'neutral': 92, 'negative': 32}
+
+  Decision: conflict groups are NOT removed.  The StratifiedGroupKFold
+  ensures they go into train or test as a unit.  During modelling,
+  consider weighting or down-sampling high-conflict groups.
+
+--- S4. Encode labels and build group array ---
+  Label mapping: {'negative': np.int64(0), 'neutral': np.int64(1), 'positive': np.int64(2)}
+  Class distribution:
+    negative   (0) : 22,359  (15.0%)
+    neutral    (1) : 7,907  (5.3%)
+    positive   (2) : 118,486  (79.7%)
+
+--- S5. Train / test split ---
+  StratifiedGroupKFold(n_splits=5), fold 0 as test.
+  Groups = exact tokenised text string.
+  Train rows : 119,520  (80.3%)
+  Test rows  : 29,232  (19.7%)
+  Class distribution — train vs test:
+    negative    train: 18,089 (15.1%)   test: 4,270 (14.6%)
+    neutral     train: 6,267 (5.2%)   test: 1,640 (5.6%)
+    positive    train: 95,164 (79.6%)   test: 23,322 (79.8%)
+
+  Stratification note: 'neutral' is the smallest class (7,907 rows, 5.3%).
+  StratifiedGroupKFold attempts to preserve class fractions,
+  but grouping by text may cause small deviations when groups
+  are large (e.g. a text shared by 7,000+ rows is atomic).
+
+--- S6. Zero-overlap verification ---
+  [PASS] [review] Zero text overlap between train and test
+  [PASS] [review] Zero original_index overlap
+  Distinct train texts: 1,006
+  Distinct test texts : 244
+
+--- S7. TF-IDF vectorisation ---
+  Fit on TRAINING texts only.  Test texts are transformed without
+  refitting (prevents data leakage from test vocabulary).
+  Vocabulary size (train): 333
+  X_train shape          : (119520, 333)  nnz=345,117  density=0.00867
+  X_test  shape          : (29232, 333)  nnz=72,248  density=0.00742
+  [PASS] [review] X_train and X_test column count match  — train=333  test=333
+  [PASS] [review] X_train row count matches train_idx  — matrix=119520  expected=119520
+  [PASS] [review] X_test row count matches test_idx  — matrix=29232  expected=29232
+  Top 10 features by mean TF-IDF (training):
+    'product' 0.0662  |  'awesome' 0.0602  |  'good' 0.0530  |  'nice' 0.0426  |  'brilliant' 0.0402  |  'super' 0.0397  |  'excellent' 0.0394  |  'fabulous' 0.0392  |  'terrific' 0.0386  |  'just' 0.0289
+
+--- S8. Save outputs ---
+  Saved train_indices.npy  (119,520 entries)
+  Saved test_indices.npy   (29,232 entries)
+  Saved X_train.npz  shape=(119520, 333)
+  Saved X_test.npz   shape=(29232, 333)
+  Saved y_train.npy  (119,520 labels)
+  Saved y_test.npy   (29,232 labels)
+  Saved tfidf_vectorizer.pkl  (vocab_size=333)
+  Saved label_encoder.pkl  (classes=['negative', 'neutral', 'positive'])
+
+--- S9. Round-trip reload validation ---
+  [PASS] [review] train_indices round-trip
+  [PASS] [review] test_indices round-trip
+  [PASS] [review] X_train shape round-trip  — reloaded=(119520, 333)  original=(119520, 333)
+  [PASS] [review] X_test shape round-trip  — reloaded=(29232, 333)  original=(29232, 333)
+  [PASS] [review] y_train round-trip
+  [PASS] [review] y_test round-trip
+  [PASS] [review] vectorizer vocab size round-trip
+  [PASS] [review] label encoder classes round-trip
+
+  Output directory: C:\Aryan\Winter_Internship_Notes\SentimentIQ\dataset\features\review
+
+========================================================================
+  VARIANT: SUMMARY
+========================================================================
+--- S1. Load ---
+  Loaded variant_summary.csv  shape=(148752, 9)
+  Columns: ['original_index', 'Sentiment', 'rate_flag', 'sentiment_flag', 'dup_same_product_flag', 'dup_cross_product_flag', 'placeholder_flag', 'rating_label_discord_flag', 'tokens_summary']
+
+--- S2. Empty text inspection ---
+  Empty texts found: 8
+  Sentiment breakdown of empty rows:
+Sentiment
+positive    5
+neutral     3
+  Action: excluding empty rows from this variant.
+  Rows after exclusion: 148,744
+  Working row count: 148,744
+
+--- S3. Duplicate text — sentiment label conflict audit ---
+  A 'conflict group' is a set of rows sharing the same tokenised text
+  but carrying more than one distinct Sentiment label.
+  Total distinct text groups      : 82,390
+  Groups with conflicting labels  : 826
+  Rows in conflict groups         : 45,136
+  Top 10 conflict groups (text truncated to 60 chars):
+    'fast changing' -> {'positive': 3, 'negative': 1, 'neutral': 1}
+    'it is very good product but sometimes there is a lag in open' -> {'positive': 1, 'neutral': 1, 'negative': 1}
+    'average quality' -> {'neutral': 25, 'positive': 2, 'negative': 1}
+    'good product' -> {'positive': 3789, 'neutral': 12, 'negative': 1}
+    'not good not bad' -> {'negative': 10, 'positive': 2, 'neutral': 2}
+    'its base model is value for money productsound quality is go' -> {'positive': 2, 'neutral': 1, 'negative': 1}
+    'bad quality' -> {'negative': 206, 'positive': 1, 'neutral': 1}
+    'not bad' -> {'positive': 311, 'neutral': 128, 'negative': 5}
+    'not bad its ok' -> {'positive': 3, 'neutral': 2, 'negative': 1}
+    'good' -> {'positive': 6655, 'neutral': 41, 'negative': 1}
+
+  Decision: conflict groups are NOT removed.  The StratifiedGroupKFold
+  ensures they go into train or test as a unit.  During modelling,
+  consider weighting or down-sampling high-conflict groups.
+
+--- S4. Encode labels and build group array ---
+  Label mapping: {'negative': np.int64(0), 'neutral': np.int64(1), 'positive': np.int64(2)}
+  Class distribution:
+    negative   (0) : 22,359  (15.0%)
+    neutral    (1) : 7,904  (5.3%)
+    positive   (2) : 118,481  (79.7%)
+
+--- S5. Train / test split ---
+  StratifiedGroupKFold(n_splits=5), fold 0 as test.
+  Groups = exact tokenised text string.
+  Train rows : 118,993  (80.0%)
+  Test rows  : 29,751  (20.0%)
+  Class distribution — train vs test:
+    negative    train: 17,886 (15.0%)   test: 4,473 (15.0%)
+    neutral     train: 6,323 (5.3%)   test: 1,581 (5.3%)
+    positive    train: 94,784 (79.7%)   test: 23,697 (79.7%)
+
+  Stratification note: 'neutral' is the smallest class (7,904 rows, 5.3%).
+  StratifiedGroupKFold attempts to preserve class fractions,
+  but grouping by text may cause small deviations when groups
+  are large (e.g. a text shared by 7,000+ rows is atomic).
+
+--- S6. Zero-overlap verification ---
+  [PASS] [summary] Zero text overlap between train and test
+  [PASS] [summary] Zero original_index overlap
+  Distinct train texts: 65,768
+  Distinct test texts : 16,622
+
+--- S7. TF-IDF vectorisation ---
+  Fit on TRAINING texts only.  Test texts are transformed without
+  refitting (prevents data leakage from test vocabulary).
+  Vocabulary size (train): 20,000
+  X_train shape          : (118993, 20000)  nnz=1,532,200  density=0.00064
+  X_test  shape          : (29751, 20000)  nnz=371,269  density=0.00062
+  [PASS] [summary] X_train and X_test column count match  — train=20000  test=20000
+  [PASS] [summary] X_train row count matches train_idx  — matrix=118993  expected=118993
+  [PASS] [summary] X_test row count matches test_idx  — matrix=29751  expected=29751
+  Top 10 features by mean TF-IDF (training):
+    'nice' 0.0787  |  'product' 0.0635  |  'good' 0.0629  |  'very' 0.0458  |  'good product' 0.0381  |  'nice product' 0.0288  |  'very good' 0.0266  |  'super' 0.0242  |  'quality' 0.0227  |  'is' 0.0214
+
+--- S8. Save outputs ---
+  Saved train_indices.npy  (118,993 entries)
+  Saved test_indices.npy   (29,751 entries)
+  Saved X_train.npz  shape=(118993, 20000)
+  Saved X_test.npz   shape=(29751, 20000)
+  Saved y_train.npy  (118,993 labels)
+  Saved y_test.npy   (29,751 labels)
+  Saved tfidf_vectorizer.pkl  (vocab_size=20,000)
+  Saved label_encoder.pkl  (classes=['negative', 'neutral', 'positive'])
+
+--- S9. Round-trip reload validation ---
+  [PASS] [summary] train_indices round-trip
+  [PASS] [summary] test_indices round-trip
+  [PASS] [summary] X_train shape round-trip  — reloaded=(118993, 20000)  original=(118993, 20000)
+  [PASS] [summary] X_test shape round-trip  — reloaded=(29751, 20000)  original=(29751, 20000)
+  [PASS] [summary] y_train round-trip
+  [PASS] [summary] y_test round-trip
+  [PASS] [summary] vectorizer vocab size round-trip
+  [PASS] [summary] label encoder classes round-trip
+
+  Output directory: C:\Aryan\Winter_Internship_Notes\SentimentIQ\dataset\features\summary
+
+========================================================================
+  VARIANT: COMBINED
+========================================================================
+--- S1. Load ---
+  Loaded variant_combined.csv  shape=(148752, 9)
+  Columns: ['original_index', 'Sentiment', 'rate_flag', 'sentiment_flag', 'dup_same_product_flag', 'dup_cross_product_flag', 'placeholder_flag', 'rating_label_discord_flag', 'tokens_combined']
+
+--- S2. Empty text inspection ---
+  Empty texts found: 0
+  No empty texts — no rows excluded.
+  Working row count: 148,752
+
+--- S3. Duplicate text — sentiment label conflict audit ---
+  A 'conflict group' is a set of rows sharing the same tokenised text
+  but carrying more than one distinct Sentiment label.
+  Total distinct text groups      : 97,771
+  Groups with conflicting labels  : 829
+  Rows in conflict groups         : 11,291
+  Top 10 conflict groups (text truncated to 60 chars):
+    'classy product it is very good product but sometimes there i' -> {'negative': 1, 'neutral': 1, 'positive': 1}
+    'don't waste your money not bad' -> {'negative': 1, 'positive': 1, 'neutral': 1}
+    'delightful its base model is value for money productsound qu' -> {'positive': 2, 'neutral': 1, 'negative': 1}
+    'hated it not bad' -> {'neutral': 2, 'positive': 1, 'negative': 1}
+    'does the job price is high' -> {'neutral': 2, 'positive': 1, 'negative': 1}
+    'nice not bad' -> {'positive': 18, 'neutral': 10, 'negative': 1}
+    'not good not bad' -> {'positive': 6, 'neutral': 3, 'negative': 1}
+    'absolute rubbish dont buy waste of money' -> {'positive': 1, 'negative': 1}
+    'absolute rubbish initially it was very good but suddenly it ' -> {'negative': 1, 'positive': 1}
+    'absolute rubbish just okay' -> {'positive': 1, 'neutral': 1}
+
+  Decision: conflict groups are NOT removed.  The StratifiedGroupKFold
+  ensures they go into train or test as a unit.  During modelling,
+  consider weighting or down-sampling high-conflict groups.
+
+--- S4. Encode labels and build group array ---
+  Label mapping: {'negative': np.int64(0), 'neutral': np.int64(1), 'positive': np.int64(2)}
+  Class distribution:
+    negative   (0) : 22,359  (15.0%)
+    neutral    (1) : 7,907  (5.3%)
+    positive   (2) : 118,486  (79.7%)
+
+--- S5. Train / test split ---
+  StratifiedGroupKFold(n_splits=5), fold 0 as test.
+  Groups = exact tokenised text string.
+  Train rows : 119,000  (80.0%)
+  Test rows  : 29,752  (20.0%)
+  Class distribution — train vs test:
+    negative    train: 17,887 (15.0%)   test: 4,472 (15.0%)
+    neutral     train: 6,325 (5.3%)   test: 1,582 (5.3%)
+    positive    train: 94,788 (79.7%)   test: 23,698 (79.7%)
+
+  Stratification note: 'neutral' is the smallest class (7,907 rows, 5.3%).
+  StratifiedGroupKFold attempts to preserve class fractions,
+  but grouping by text may cause small deviations when groups
+  are large (e.g. a text shared by 7,000+ rows is atomic).
+
+--- S6. Zero-overlap verification ---
+  [PASS] [combined] Zero text overlap between train and test
+  [PASS] [combined] Zero original_index overlap
+  Distinct train texts: 78,195
+  Distinct test texts : 19,576
+
+--- S7. TF-IDF vectorisation ---
+  Fit on TRAINING texts only.  Test texts are transformed without
+  refitting (prevents data leakage from test vocabulary).
+  Vocabulary size (train): 20,000
+  X_train shape          : (119000, 20000)  nnz=1,944,743  density=0.00082
+  X_test  shape          : (29752, 20000)  nnz=482,292  density=0.00081
+  [PASS] [combined] X_train and X_test column count match  — train=20000  test=20000
+  [PASS] [combined] X_train row count matches train_idx  — matrix=119000  expected=119000
+  [PASS] [combined] X_test row count matches test_idx  — matrix=29752  expected=29752
+  Top 10 features by mean TF-IDF (training):
+    'good' 0.0553  |  'product' 0.0533  |  'nice' 0.0407  |  'very' 0.0329  |  'awesome' 0.0221  |  'quality' 0.0214  |  'nice product' 0.0207  |  'good product' 0.0201  |  'the' 0.0200  |  'is' 0.0196
+
+--- S8. Save outputs ---
+  Saved train_indices.npy  (119,000 entries)
+  Saved test_indices.npy   (29,752 entries)
+  Saved X_train.npz  shape=(119000, 20000)
+  Saved X_test.npz   shape=(29752, 20000)
+  Saved y_train.npy  (119,000 labels)
+  Saved y_test.npy   (29,752 labels)
+  Saved tfidf_vectorizer.pkl  (vocab_size=20,000)
+  Saved label_encoder.pkl  (classes=['negative', 'neutral', 'positive'])
+
+--- S9. Round-trip reload validation ---
+  [PASS] [combined] train_indices round-trip
+  [PASS] [combined] test_indices round-trip
+  [PASS] [combined] X_train shape round-trip  — reloaded=(119000, 20000)  original=(119000, 20000)
+  [PASS] [combined] X_test shape round-trip  — reloaded=(29752, 20000)  original=(29752, 20000)
+  [PASS] [combined] y_train round-trip
+  [PASS] [combined] y_test round-trip
+  [PASS] [combined] vectorizer vocab size round-trip
+  [PASS] [combined] label encoder classes round-trip
+
+  Output directory: C:\Aryan\Winter_Internship_Notes\SentimentIQ\dataset\features\combined
+
+========================================================================
+  OVERALL VALIDATION SUMMARY
+========================================================================
+Total checks : 39
+Passed       : 39
+Failed       : 0
+
+ALL CHECKS PASSED.
+
+Output layout (dataset/features/<variant>/):
+  train_indices.npy     — integer row indices into the working df
+  test_indices.npy      — integer row indices into the working df
+  X_train.npz           — sparse TF-IDF matrix, train split
+  X_test.npz            — sparse TF-IDF matrix, test split
+  y_train.npy           — integer-encoded labels, train split
+  y_test.npy            — integer-encoded labels, test split
+  tfidf_vectorizer.pkl  — fitted sklearn TfidfVectorizer
+  label_encoder.pkl     — fitted sklearn LabelEncoder
+
+Next steps:
+  - Train classifiers (Logistic Regression, Naive Bayes, SVM, etc.)
+  - Evaluate using y_test and X_test
+  - Compare variant performance (review vs summary vs combined)
+
+========================================================================
+  SAVE REPORT
+========================================================================
