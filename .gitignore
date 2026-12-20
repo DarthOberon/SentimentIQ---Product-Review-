@@ -1,0 +1,168 @@
+﻿# =============================================================================
+# SentimentIQ – .gitignore
+# Python / Streamlit / scikit-learn project
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Python bytecode and caches
+# -----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# C extension build artefacts
+*.so
+*.pyd
+
+# -----------------------------------------------------------------------------
+# Virtual environments
+# -----------------------------------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+.env/
+.conda/
+conda-env/
+
+# -----------------------------------------------------------------------------
+# Distribution / packaging
+# -----------------------------------------------------------------------------
+dist/
+build/
+*.egg-info/
+*.egg
+MANIFEST
+wheels/
+
+# -----------------------------------------------------------------------------
+# Jupyter Notebooks checkpoints only (keep .ipynb if present)
+# -----------------------------------------------------------------------------
+.ipynb_checkpoints/
+
+# -----------------------------------------------------------------------------
+# Streamlit
+# -----------------------------------------------------------------------------
+.streamlit/secrets.toml
+.streamlit/cache/
+
+# -----------------------------------------------------------------------------
+# IDE and editor settings
+# -----------------------------------------------------------------------------
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+\#*\#
+.\#*
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.settings/
+
+# -----------------------------------------------------------------------------
+# OS-generated files
+# -----------------------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+Thumbs.db:encdata
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# -----------------------------------------------------------------------------
+# Testing and coverage
+# -----------------------------------------------------------------------------
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.cover
+coverage.xml
+nosetests.xml
+test-results/
+
+# -----------------------------------------------------------------------------
+# Type-checking and linting
+# -----------------------------------------------------------------------------
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.ruff_cache/
+
+# -----------------------------------------------------------------------------
+# Logs and temporary files
+# -----------------------------------------------------------------------------
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+pip-*.log
+pip-log.txt
+
+# -----------------------------------------------------------------------------
+# Environment variable files
+# -----------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# -----------------------------------------------------------------------------
+# Profiling output
+# -----------------------------------------------------------------------------
+*.prof
+*.lprof
+
+# =============================================================================
+# PROJECT-SPECIFIC RULES
+# =============================================================================
+
+# KEEP – original dataset
+!Dataset-SA.csv
+
+# KEEP – cleaned dataset and report
+!dataset/cleaned/cleaned_reviews.csv
+!dataset/cleaned/cleaning_report.txt
+
+# KEEP – preprocessed token variants
+!dataset/preprocessed/variant_review.csv
+!dataset/preprocessed/variant_summary.csv
+!dataset/preprocessed/variant_combined.csv
+!dataset/preprocessed/preprocessing_report.txt
+
+# KEEP – TF-IDF feature matrices, indices, vectorisers, label encoders
+!dataset/features/
+!dataset/features/**
+
+# KEEP – trained models and report
+!dataset/models/
+!dataset/models/**
+
+# KEEP – EDA outputs
+!eda_outputs/
+!eda_outputs/**
+
+# IGNORE – bulk-upload prediction outputs
+sentimentiq_predictions.csv
+*_predictions.csv
+
+# IGNORE – one-off audit/test scripts (underscore prefix convention)
+_*.py
+
+# IGNORE – notebooks and scratch directories
+scratch/
+notebooks/
+*.ipynb
