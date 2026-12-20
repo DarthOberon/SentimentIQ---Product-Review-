@@ -271,7 +271,7 @@ with tab1:
     else:
         st.markdown(
             "The **Summary** model was trained on the *Summary body* column only. "
-            "Enter the review body text below."
+            "Enter the summary/body text below."
         )
         inp_summary = st.text_area(
             "Summary / body text",
