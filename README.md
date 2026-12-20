@@ -21,13 +21,6 @@ Other directories contain cleaned and preprocessed datasets, TF-IDF features, tr
 
 These additional files document the complete development pipeline and support reproducibility.
 
-
-## Description
-NLP-based product review sentiment analysis using TF-IDF, Logistic Regression and Multinomial Naive Bayes, with an interactive Streamlit dashboard.
-
-Suggested topics:
-**python · nlp · sentiment-analysis · machine-learning · scikit-learn · streamlit · tf-idf**
-
 ## Features
 
 - **Single review prediction:** enter review text and view the predicted sentiment with class probabilities.
