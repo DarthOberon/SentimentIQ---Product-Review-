@@ -76,7 +76,7 @@ SentimentIQ/
 ├── requirements.txt
 ├── README.md
 ├── Dataset-SA.csv
-├── ss/
+├── UI_Screenshot/
 │   ├── DashBoard.png
 │   ├── SinglePred.png
 │   ├── Bulk_UploadUSe.png
@@ -160,16 +160,16 @@ These scripts regenerate outputs in the `dataset/` and `eda_outputs/` folders. R
 ## Application ScreenShots
 
 ### DashBoard
-![SentimentIQ DashBoard](ss/DashBoard.png)
+![SentimentIQ DashBoard](UI_Screenshot/DashBoard.png)
 
 ### Single Review Prediction
-![Single Review Prediction](ss/SinglePred.png)
+![Single Review Prediction](UI_Screenshot/SinglePred.png)
 
 ### Bulk CSV Analysis
-![Bulk CSV Analysis](ss/Bulk_UploadUSe.png)
+![Bulk CSV Analysis](UI_Screenshot/Bulk_UploadUSe.png)
 
 ### Model Comparison
-![Model Comparison](ss/Model_comparison.png)
+![Model Comparison](UI_Screenshot/Model_comparison.png)
 
 ## Methodology overview
 
