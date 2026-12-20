@@ -568,7 +568,9 @@ with tab4:
     def highlight_best(row):
         label = f"{row['Variant'].lower()}/{[k for _, k, n, *_ in EVAL_METRICS if n == row['Model']][0]}"
         if label == best_key:
-            return ["background-color: #d4edda"] * len(row)
+            return [
+                "background-color: #d4edda; color: #155724; font-weight: bold"
+            ] * len(row)
         return [""] * len(row)
 
     st.dataframe(
