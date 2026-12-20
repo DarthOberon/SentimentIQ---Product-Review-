@@ -4,6 +4,24 @@ SentimentIQ is a Python and Streamlit application that classifies product-review
 
 The project was developed as a winter internship project. It includes a data-cleaning and exploratory-analysis pipeline, NLP preprocessing, leakage-conscious feature preparation, model training and evaluation, and an interactive Streamlit application.
 
+## Internship Submission Files
+The following 4 files constitute the primary internship submission:
+| Required deliverable | File |
+| -------------------- | -------------------------------------- |
+| Code File            | `app.py`                               |
+| Dataset              | `Dataset-SA.csv`                       |
+| Requirements         | `requirements.txt`                     |
+| Project Report       | `SentimentIQ_Project_Report_Final.pdf` |
+
+### Additional Project Files
+
+The repository also includes supporting Python scripts for data cleaning, exploratory data analysis, NLP preprocessing, feature preparation and model training.
+
+Other directories contain cleaned and preprocessed datasets, TF-IDF features, trained models, EDA visualisations and application screenshots.
+
+These additional files document the complete development pipeline and support reproducibility.
+
+
 ## Description
 NLP-based product review sentiment analysis using TF-IDF, Logistic Regression and Multinomial Naive Bayes, with an interactive Streamlit dashboard.
 
@@ -157,7 +175,7 @@ python train_models.py
 
 These scripts regenerate outputs in the `dataset/` and `eda_outputs/` folders. Running the pipeline may overwrite generated artifacts and reports.
 
-## Application ScreenShots
+## Application Screenshots
 
 ### DashBoard
 ![SentimentIQ DashBoard](UI_Screenshot/DashBoard.png)
